@@ -1,7 +1,10 @@
-from src import preprocessing_image
+from src import preprocessing_image, preprocessing_directory
+from config import T7_4TB_TCGA_COAD_SLIDE_DIR
 
 def main():
-    slide_path = "../data/TCGA-AA-3672-01A-01-BS1.a0ceb6c5-20ba-4a0b-a957-2079ee83adb9.svs"
+    # slide_path = "../data/TCGA-AA-3672-01A-01-BS1.a0ceb6c5-20ba-4a0b-a957-2079ee83adb9.svs"
+    slide_paths = preprocessing_directory.get_svs_images(T7_4TB_TCGA_COAD_SLIDE_DIR,10)
+    slide_path = slide_paths[3]
     slide = preprocessing_image.load_slide(slide_path=slide_path)
     properties = preprocessing_image.get_slide_properties(slide, return_properties=True)
     print(properties)

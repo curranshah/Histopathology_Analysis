@@ -207,7 +207,7 @@ def calculate_tile_tissue_percentage(tile_rgb, tuning_value=230):
     tissue_mask = gray < tuning_value
 
     tissue_percentage = (np.sum(tissue_mask) / tissue_mask.size) * 100
-    print(f"Tile tissue coverage: {tissue_percentage:.1f}%")
+    # print(f"Tile tissue coverage: {tissue_percentage:.1f}%")
 
     return tissue_percentage
 
@@ -266,7 +266,7 @@ def create_tiling(slide_image, boundary_info, tile_size=512, level=1, tissue_thr
             tile_rgb = tile.convert("RGB")
 
             tissue_percentage = calculate_tile_tissue_percentage(tile_rgb=tile_rgb, tuning_value=230)
-            # print(tissue_percentage)
+            print(f"tile_{i}_{j}: {tissue_percentage}")
 
             if tissue_percentage >= tissue_threshold:
                 tiles_kept += 1
