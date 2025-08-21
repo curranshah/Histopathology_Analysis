@@ -4,16 +4,26 @@ from src import preprocessing_metadata
 from config import T7_4TB_TCGA_COAD_DIR, tcga_coad_slide_metadata
 
 def main():
-    association_dict = preprocessing_metadata.parse_slide_metadata(tcga_coad_slide_metadata)
-    print(f"Number of patients:{len(association_dict)}")
+    # association_dict = preprocessing_metadata.parse_slide_metadata_patient_id(tcga_coad_slide_metadata)
+    # print(f"Number of patients:{len(association_dict)}")
+    # total_slides = 0
+    # for patient_id, slides in association_dict.items():
+    #     total_slides += len(slides)
+    #
+    # print(f"Total slides: {total_slides}")
+    association_dict = preprocessing_metadata.parse_slide_metadata_slide_id(tcga_coad_slide_metadata)
+    print(f"Number of slides:{len(association_dict)}")
 
-    total_slides = 0
-    for patient_id, slides in association_dict.items():
-        total_slides += len(slides)
+    unique_ids = []
+    for slide_id, value in association_dict.items():
+        patient_id = value[0]
+        if patient_id not in unique_ids:
+            unique_ids.append(patient_id)
+    total_patients = len(unique_ids)
 
-    print(f"Total slides: {total_slides}")
+    print(f"Total patients: {total_patients}")
 
-    # preprocessing_metadata.pickle_metadata_dictionary(association_dict, "tcga_coad_slide_metadata.pkl")
+    # preprocessing_metadata.pickle_metadata_dictionary(association_dict, "tcga_coad_slide_metadata_slide_id.pkl")
 
 if __name__ == "__main__":
     main()
