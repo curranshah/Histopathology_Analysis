@@ -1,7 +1,5 @@
 import json
-import pickle
-import os
-from config import METADATA_DATA_DIR
+
 
 # Main purpose is to create a unified table connecting file names with
 # patient_id (cases.submitter_id).  The issue is that the metadata format for each slide image is
@@ -58,12 +56,12 @@ def parse_slide_metadata_patient_id(slide_metadata_json):
 def parse_slide_metadata_slide_id(slide_metadata_json):
     """
     Parse through the metadata for the slides and create a dictionary with entity_submitter_id as keys
-    and a list [patient_id, file_name] in case a patient has multiple slides associated.
+    and a dictionary {patient_id, file_name} in case a patient has multiple slides associated.
     Note that the entity_submitter_id is the same as slides.submitter_id in the sample sheets
 
     :param slide_metadata_json: The metadata json file
 
-    :return: a dictionary correlating entity_submitter_id with patient_id and filename
+    :return: a dictionary correlating entity_submitter_id with patient_id and filename via dictionary of dictionaries
     """
     association_dict = {}
     with open(slide_metadata_json, 'r') as file:
@@ -74,26 +72,20 @@ def parse_slide_metadata_slide_id(slide_metadata_json):
             entity_submitter_id = slide['associated_entities'][0]['entity_submitter_id']
             filename = slide['file_name']
             patient_id = entity_submitter_id[:12]
+            sample_submitter_id = entity_submitter_id[:16]
             if entity_submitter_id in association_dict:
                 print(f'file already exists: {entity_submitter_id}')
                 repeated_ids.append(entity_submitter_id)
                 continue
             else:
-                association_dict[entity_submitter_id] = [patient_id, filename]
+                slide_info_dict = {
+                    'patient_id': patient_id,
+                    'sample_submitter_id': sample_submitter_id,
+                    'filename': filename
+                }
+                association_dict[entity_submitter_id] = slide_info_dict
         except(KeyError, IndexError):
             pass
 
-    return association_dict
+    return association_dict, repeated_ids
 
-def pickle_metadata_dictionary(metadata_dictionary,savename):
-    """
-    Save a pickled metadata dictionary
-    :param metadata_dictionary: The metadata dictionary to be saved (written with parse_slide_metadata in mind)
-    :param savename: The name to save the pickled file as (include .pkl)
-    :return:
-    """
-
-    savelocation = os.path.join(METADATA_DATA_DIR, savename)
-
-    with open(savelocation, 'wb') as f:
-        pickle.dump(metadata_dictionary, f)
