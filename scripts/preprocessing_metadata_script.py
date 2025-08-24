@@ -2,7 +2,8 @@ import os
 
 import utility_functions
 from src import preprocessing_metadata
-from config import T7_4TB_TCGA_COAD_DIR, tcga_coad_slide_metadata
+from directory_config import T7_4TB_TCGA_COAD_DIR, tcga_coad_slide_metadata, tcga_coad_rnaseq_metadata
+
 
 def main():
     # association_dict = preprocessing_metadata.parse_slide_metadata_patient_id(tcga_coad_slide_metadata)
@@ -12,11 +13,23 @@ def main():
     #     total_slides += len(slides)
     #
     # print(f"Total slides: {total_slides}")
-    association_dict, _ = preprocessing_metadata.parse_slide_metadata_slide_id(tcga_coad_slide_metadata)
-    print(f"Number of slides:{len(association_dict)}")
+    # association_dict, _ = preprocessing_metadata.parse_slide_metadata_slide_id(tcga_coad_slide_metadata)
+    # print(f"Number of slides:{len(association_dict)}")
+    #
+    # unique_ids = []
+    # for slide_id, value in association_dict.items():
+    #     patient_id = value['patient_id']
+    #     if patient_id not in unique_ids:
+    #         unique_ids.append(patient_id)
+    # total_patients = len(unique_ids)
+    #
+    # print(f"Total patients: {total_patients}")
+
+    rnaseq_association_dict, _ = preprocessing_metadata.parse_rnaseq_metadata_submitter_id(tcga_coad_rnaseq_metadata)
+    print(f"Number of RNA-seq files: {len(rnaseq_association_dict)}")
 
     unique_ids = []
-    for slide_id, value in association_dict.items():
+    for slide_id, value in rnaseq_association_dict.items():
         patient_id = value['patient_id']
         if patient_id not in unique_ids:
             unique_ids.append(patient_id)
@@ -24,7 +37,7 @@ def main():
 
     print(f"Total patients: {total_patients}")
 
-    # utility_functions.pickle_metadata_dictionary(association_dict, "tcga_coad_slide_metadata_slide_id.pkl")
+    utility_functions.pickle_metadata_dictionary(rnaseq_association_dict, "tcga_coad_rna-seq_metadata_aliquot_id.pkl")
 
 if __name__ == "__main__":
     main()

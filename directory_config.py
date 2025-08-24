@@ -9,8 +9,9 @@ SRC_DIR = os.path.join(PROJECT_ROOT, "src")
 SCRIPTS_DIR = os.path.join(PROJECT_ROOT, "scripts")
 
 # Define the local data subdirectories
-TILES_DATA_DIR = os.path.join(DATA_DIR, "tiles")
 METADATA_DATA_DIR = os.path.join(DATA_DIR, "metadata")
+TEST_IMAGES_DATA_DIR = os.path.join(DATA_DIR, "test_images")
+TILES_DATA_DIR = os.path.join(DATA_DIR, "tiles")
 
 # Define external volumes
 T7_4TB_DIR = os.path.join('/Volumes', 'T7_4TB')
@@ -36,3 +37,13 @@ tcga_coad_slide_biospec_sample_tsv = os.path.join(T7_4TB_TCGA_COAD_SLIDE_BIOSPEC
 tcga_coad_slide_biospec_slide_tsv = os.path.join(T7_4TB_TCGA_COAD_SLIDE_BIOSPEC_DIR, "slide.tsv")
 tcga_read_slide_biospec_sample_tsv = os.path.join(T7_4TB_TCGA_READ_SLIDE_BIOSPEC_DIR, "sample.tsv")
 tcga_read_slide_biospec_slide_tsv = os.path.join(T7_4TB_TCGA_READ_SLIDE_BIOSPEC_DIR, "slide.tsv")
+
+## RNA-seq
+
+# Define the RNA-seq directories
+T7_4TB_TCGA_COAD_RNASEQ_DIR = os.path.join(T7_4TB_TCGA_COAD_DIR, "RNA-seq")
+T7_4TB_TCGA_READ_RNASEQ_DIR = os.path.join(T7_4TB_TCGA_READ_DIR,"RNA-seq")
+
+# Define the RNA-seq metadata files
+tcga_coad_rnaseq_metadata = os.path.join(T7_4TB_TCGA_COAD_DIR, "TCGA-COAD_metadata_rna-seq.json")
+tcga_read_rnaseq_metadata = os.path.join(T7_4TB_TCGA_READ_DIR, "TCGA-READ_metadata_rna-seq.json")

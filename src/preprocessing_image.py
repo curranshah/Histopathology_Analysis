@@ -3,6 +3,7 @@ from time import process_time_ns
 import openslide
 import os
 import cv2
+import json
 from PIL import Image
 import numpy as np
 import matplotlib.pyplot as plt
@@ -242,8 +243,8 @@ def create_tiling(slide_image, boundary_info, tile_size=512, level=1, tissue_thr
 
     print(f"Maximum possible tiles: {tiles_x} x {tiles_y} = {tiles_x * tiles_y}")
 
-    extracted_tiles_rgb = []
-    extracted_tiles_info = []
+    extracted_tiles_rgb = [] # the actual tile images
+    extracted_tiles_info = [] # the associated information (coordinates, level, etc.) for each tile
     tiles_processed = 0
     tiles_kept = 0
 
@@ -408,6 +409,103 @@ def reconstruct_spatial_grid(tiles_info, tile_size=512):
     ax.set_ylabel('Y coordinate')
     plt.tight_layout()
     plt.show()
+
+def get_tile_size_bytes(tile_image, unit='KB'):
+    """
+    Calculate the size of a PIL image
+
+    :param tile_image: PIL image of a tile
+    :param unit: Units to calculate the size in.  Acceptable values are bytes ('B'), kilobytes ('KB'), megabytes ('MB'),
+    or gigabytes ('GB')
+    :return: size of the image in bytes
+    """
+    if unit not in ['B', 'KB', 'MB', 'GB']:
+        print(f"{unit} not in ['B', 'KB', 'MB', 'GB']. Defaulting to KB")
+        unit = 'KB'
+
+    if unit == 'B':
+        divider = 1
+    elif unit == 'KB':
+        divider = 1024
+    elif unit == 'MB':
+        divider = 1024*1024
+    elif unit == 'GB':
+        divider = 1024*1024*1024
+    width, height = tile_image.size
+    mode = tile_image.mode
+
+    # Bytes per pixel for different modes
+    bytes_per_pixel = {
+        'RGB': 3,
+        'RGBA': 4,
+        'L': 1,  # Grayscale
+        'P': 1  # Palette
+    }
+
+    if mode in bytes_per_pixel:
+        size_bytes = width * height * bytes_per_pixel[mode]
+    else:
+        # Fallback - convert to RGB and calculate
+        size_bytes = width * height * 3
+    print(f"Image size is {size_bytes/divider:.1f} {unit}")
+    return size_bytes
+
+def get_slide_id_from_file(filepath):
+    """
+    Get the slide_id from the filepath.  Because the formula for the filenames is TCGA-XX-XXXX-XXX-XX-XXX....svs, we can parse to
+    the slide_id easily.
+    :param filepath: The filepath to the .svs image
+    :return: slide_id
+    """
+
+    filename = os.path.basename(filepath)
+    slide_id = filename[:23]
+
+    return slide_id
+
+def save_tiles_with_metadata(extracted_tiles_rgb, extracted_tiles_info, slide_id, savelocation, patient_info=None):
+    """
+    Save tiles with associated metadata
+    :param extracted_tiles_rgb: list of extracted_tiles_rgb from preprocessing_image.create_tiling()
+    :param extracted_tiles_info: list of extracted_tiles_info from preprocessing_image.create_tiling()
+    :param slide_id: the slide_id that the tiles are to be created from
+    :param savelocation: Base directory location to save the tiled images under the subdirectory of slide_id
+    :param patient_info: Dictionary containing patient information to include in metadata file (optional)
+    :return:
+    """
+
+    slide_dir = os.path.join(savelocation, slide_id)
+    os.makedirs(slide_dir, exist_ok=True)
+
+    saved_paths = []
+    metadata_list = []
+
+    for tile_rgb, tile_info in zip(extracted_tiles_rgb, extracted_tiles_info):
+        # Save image
+        filename = f"{tile_info['tile_id']}.png"
+        filepath = os.path.join(slide_dir, filename)
+        tile_rgb.save(filepath, 'PNG')
+
+        # Prepare metadata (remove non-serializable PIL image)
+        tile_metadata = tile_info.copy()
+        tile_metadata.pop('tile_image', None)  # Remove PIL image
+        tile_metadata['filename'] = filename
+        tile_metadata['slide_id'] = slide_id
+
+        if patient_info:
+            tile_metadata['patient_id'] = patient_info.get('patient_id')
+            tile_metadata['sample_id'] = patient_info.get('sample_id')
+
+        saved_paths.append(filepath)
+        metadata_list.append(tile_metadata)
+
+    # Save metadata as JSON
+    metadata_path = os.path.join(slide_dir, f"{slide_id}_metadata.json")
+    with open(metadata_path, 'w') as f:
+        json.dump(metadata_list, f, indent=2)
+
+    print(f"Saved {len(saved_paths)} tiles and metadata to {slide_dir}")
+    return saved_paths, metadata_path
 
 def debug(slide_image):
 

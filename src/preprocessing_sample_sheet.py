@@ -2,7 +2,7 @@ import json
 import pickle
 import os
 import pandas as pd
-from config import tcga_coad_slide_biospec_sample_tsv, tcga_coad_slide_biospec_slide_tsv
+from directory_config import tcga_coad_slide_biospec_sample_tsv, tcga_coad_slide_biospec_slide_tsv
 
 # Looking to create associations between the slide and the sample sheets based on slide_id.  Functions written based off
 # of association dictionary created using preprocessing_metadata.parse_slide_metadata_slide_id

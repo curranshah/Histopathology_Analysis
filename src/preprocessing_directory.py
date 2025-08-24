@@ -1,5 +1,5 @@
 import os
-from config import T7_4TB_TCGA_COAD_SLIDE_DIR, T7_4TB_TCGA_READ_SLIDE_DIR
+from directory_config import T7_4TB_TCGA_COAD_SLIDE_DIR, T7_4TB_TCGA_READ_SLIDE_DIR
 # Main purpose is to iterate through the directories and only get the .svs images
 
 def get_svs_filepath(directory_path):
@@ -52,6 +52,6 @@ def get_svs_images(directory_path, number_of_slides = False):
 
     return file_list
 
-slide_paths = get_svs_images(T7_4TB_TCGA_COAD_SLIDE_DIR, 3)
+# slide_paths = get_svs_images(T7_4TB_TCGA_COAD_SLIDE_DIR, 3)
 
-print(slide_paths[2])
+# print(slide_paths[2])

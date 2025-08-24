@@ -6,6 +6,7 @@ import json
 # not consistent.  In one format we can directly pull the patient_id from the annotations array while
 # in the other the annotations array is absent
 
+# Slide metadata.json file
 def extract_tcga_barcode(filename):
     """
     Take a filename where the first twelve characters are the TCGA barcode and
@@ -61,7 +62,8 @@ def parse_slide_metadata_slide_id(slide_metadata_json):
 
     :param slide_metadata_json: The metadata json file
 
-    :return: a dictionary correlating entity_submitter_id with patient_id and filename via dictionary of dictionaries
+    :return: A dictionary correlating entity_submitter_id with patient_id, sample_submitter_id, and filename
+    via dictionary of dictionaries
     """
     association_dict = {}
     with open(slide_metadata_json, 'r') as file:
@@ -89,3 +91,43 @@ def parse_slide_metadata_slide_id(slide_metadata_json):
 
     return association_dict, repeated_ids
 
+# RNA-seq metadata.json file
+
+def parse_rnaseq_metadata_submitter_id(rnaseq_metadata_json):
+    """
+    Parse through the metadata file for the rnaseq data and create a dictionary with the entity_submitter_id
+    (aliquots.submitter_id on the aliquot sample sheet) as the key and the patient_id, sample.submitter_id, and
+    the filename as values
+    :param rnaseq_metadata_json: The metadata json file
+
+    :return: A dictionary correlating entity_submitter_id with patient_id, sample_submitter_id, and filename
+    via dictionary of dictionaries
+    """
+    association_dict = {}
+    
+    with open(rnaseq_metadata_json, 'r') as file:
+        rnaseq_metadata = json.load(file)
+
+    repeated_ids = [] # list to capture any ids that might be repeated
+
+    for rnaseq_file in rnaseq_metadata:
+        try:
+            entity_submitter_id = rnaseq_file['associated_entities'][0]['entity_submitter_id']
+            filename = rnaseq_file['file_name']
+            patient_id = entity_submitter_id[:12]
+            sample_submitter_id = entity_submitter_id[:16]
+            if entity_submitter_id in association_dict:
+                print(f'file already exists: {entity_submitter_id}')
+                repeated_ids.append(entity_submitter_id)
+                continue
+            else:
+                slide_info_dict = {
+                    'patient_id': patient_id,
+                    'sample_submitter_id': sample_submitter_id,
+                    'filename': filename
+                }
+                association_dict[entity_submitter_id] = slide_info_dict
+        except(KeyError, IndexError):
+            pass
+
+    return association_dict, repeated_ids
