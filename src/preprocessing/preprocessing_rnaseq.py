@@ -6,7 +6,8 @@ import glob
 import re
 import json
 from typing import Dict, List, Any, Union, Optional
-
+from geneset_config import claude_mechanosensitive_receptor_genes_full, claude_mechanosensitive_ion_channels_genes_full
+mechanosensation_genes = claude_mechanosensitive_ion_channels_genes_full+claude_mechanosensitive_receptor_genes_full
 from directory_config import T7_4TB_TCGA_COAD_RNASEQ_DIR
 
 
@@ -86,6 +87,29 @@ def find_key_by_filename(association_dict, target_filename):
             return key
     return None
 
+def create_mechanosensation_score(expression_df, mechanosensation_gene_list=mechanosensation_genes):
+    dataframe_gene_index = expression_df.set_index('gene_name')
+    dataframe_gene_index.index.name = None
+    available_genes = [gene for gene in mechanosensation_gene_list if gene in dataframe_gene_index.index]
+    missing_genes = [gene for gene in mechanosensation_gene_list if gene not in dataframe_gene_index.index]
+
+    if len(available_genes) == 0:
+        print("ERROR: No mechanosensation genes found!")
+        return None
+
+    # Get expression for available genes and transpose
+    # Get expression for available genes
+    mechano_expr_subset = dataframe_gene_index.loc[available_genes]
+
+    # Convert tpm_unstranded to numeric from str
+    mechano_expr_subset['tpm_unstranded'] = pd.to_numeric(mechano_expr_subset['tpm_unstranded'], errors='coerce')
+
+    # Calculate score (mean expression across genes)
+    mechano_score = mechano_expr_subset['tpm_unstranded'].mean()
+    # print(f'Mechanoscore is: {mechano_score}')
+
+    return mechano_score
+
 def add_rnaseq_data(association_dict, rnaseq_data_root_folder):
     """
     Add corresponding rnaseq data for an aliquot to an association dictionary from the metadata
@@ -113,40 +137,22 @@ def add_rnaseq_data(association_dict, rnaseq_data_root_folder):
         try:
             df1 = extract_gene_data(tsv_files[0])
             df1 = df1[['gene_name', 'tpm_unstranded']]
+            mechano_score = create_mechanosensation_score(df1)
             gene_expression_dict = {
                 'rnaseq_data' : df1
             }
+            mechano_score_dict = {
+                'mechano_score' : mechano_score
+            }
             association_dict[entity_submitter_id].update(gene_expression_dict)
+            association_dict[entity_submitter_id].update(mechano_score_dict)
         except:
             failure_list.append(target_filename)
             continue
 
     return association_dict, failure_list
 
-def create_mechanosensation_score(expression_df, mechanosensation_gene_list):
-    available_genes = [gene for gene in mechanosensation_gene_list if gene in expression_df.index]
-    missing_genes = [gene for gene in mechanosensation_gene_list if gene not in expression_df.index]
 
-    print(f"Available mechanosensation genes ({len(available_genes)}):")
-    print(available_genes)
-    print(f"\nMissing genes ({len(missing_genes)}):")
-    print(missing_genes)
-
-    if len(available_genes) == 0:
-        print("ERROR: No mechanosensation genes found!")
-        return None
-
-    # Get expression for available genes and transpose
-    mechano_expr = expression_df.loc[available_genes].T  # Now samples are rows, genes are columns
-
-    # Calculate score (mean expression across genes)
-    mechano_score = mechano_expr.mean(axis=1)
-
-    print(f"\nMechanosensation score calculated for {len(mechano_score)} samples")
-    print(f"Score range: {mechano_score.min():.3f} to {mechano_score.max():.3f}")
-    print(f"Mean score: {mechano_score.mean():.3f}")
-
-    return mechano_score
 
 
 

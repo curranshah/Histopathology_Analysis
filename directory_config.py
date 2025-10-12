@@ -47,3 +47,11 @@ T7_4TB_TCGA_READ_RNASEQ_DIR = os.path.join(T7_4TB_TCGA_READ_DIR,"RNA-seq")
 # Define the RNA-seq metadata files
 tcga_coad_rnaseq_metadata = os.path.join(T7_4TB_TCGA_COAD_DIR, "TCGA-COAD_metadata_rna-seq.json")
 tcga_read_rnaseq_metadata = os.path.join(T7_4TB_TCGA_READ_DIR, "TCGA-READ_metadata_rna-seq.json")
+
+
+## Processed Image Tiles
+# Define tiled images directory
+
+T7_4TB_PROCESSED_TILES_DIR = os.path.join(T7_4TB_DIR, "Processed_Tiles")
+T7_4TB_PROCESSED_TILES_TCGA_COAD_DIR = os.path.join(T7_4TB_PROCESSED_TILES_DIR, "TCGA-COAD")
+T7_4TB_TCGA_READ_PROCESSED_TILES_DIR = os.path.join(T7_4TB_PROCESSED_TILES_DIR, "TCGA-READ")

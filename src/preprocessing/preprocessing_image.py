@@ -267,7 +267,7 @@ def create_tiling(slide_image, boundary_info, tile_size=512, level=1, tissue_thr
             tile_rgb = tile.convert("RGB")
 
             tissue_percentage = calculate_tile_tissue_percentage(tile_rgb=tile_rgb, tuning_value=230)
-            print(f"tile_{i}_{j}: {tissue_percentage}")
+            # print(f"tile_{i}_{j}: {tissue_percentage}")
 
             if tissue_percentage >= tissue_threshold:
                 tiles_kept += 1
@@ -462,6 +462,18 @@ def get_slide_id_from_file(filepath):
     slide_id = filename[:23]
 
     return slide_id
+
+def get_patient_id_from_slide_id(slide_id):
+    """
+    Extract the patient_id from the slide_id.  Because the formula for slide_id is TCGA-XX-XXXX-XXX-XX-XXX, we can parse the first
+    12 characters to get the patient_id
+    :param slide_id: The slide as extracted by get_slide_id_from_file
+    :return: patient_id
+    """
+
+    patient_id = slide_id[:12]
+
+    return patient_id
 
 def save_tiles_with_metadata(extracted_tiles_rgb, extracted_tiles_info, slide_id, savelocation, patient_info=None):
     """

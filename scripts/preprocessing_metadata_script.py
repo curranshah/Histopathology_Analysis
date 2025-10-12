@@ -1,8 +1,6 @@
-import os
-
 import utility_functions
-from src import preprocessing_metadata
-from directory_config import T7_4TB_TCGA_COAD_DIR, tcga_coad_slide_metadata, tcga_coad_rnaseq_metadata
+from src.preprocessing import preprocessing_metadata
+from directory_config import tcga_coad_rnaseq_metadata
 
 
 def main():

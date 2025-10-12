@@ -1,5 +1,4 @@
-import utility_functions
-from src import preprocessing_sample_sheet
+from src.preprocessing import preprocessing_sample_sheet
 from directory_config import tcga_coad_slide_biospec_slide_tsv, tcga_coad_slide_biospec_sample_tsv
 
 
