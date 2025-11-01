@@ -26,29 +26,18 @@ def main():
     slide_patient_dictionary = preprocessing_invert_association_dictionary.invert_dictionary(association_dictionary=slide_association_dictionary,
                                                                                        data_orign_label='slide')
 
+    # Create paths to directories holding the tiled images
     for patient, all_slides_info in slide_patient_dictionary.items():
         for slide in slide_patient_dictionary[patient]['slide']:
             stem = os.path.join(os.path.join(T7_4TB_PROCESSED_TILES_TCGA_COAD_DIR, patient),slide)
             png_files = [f for f in Path(stem).glob('*.png') if not f.name.startswith('.')]
             slide_patient_dictionary[patient]['slide'][slide]['tile_image_path'] = png_files
 
-    master_patient_dictionary = {}
-
-    # Step 1: Initialize master dictionary with slide data
-    for patient_id in slide_patient_dictionary.keys():
-        master_patient_dictionary[patient_id] = {
-            'slide': slide_patient_dictionary[patient_id]['slide'],
-            'gene_expression': {}
-        }
-
-    # Step 2: Add gene expression data for patients who have it
-    for patient_id in gene_expression_patient_dictionary.keys():
-        master_patient_dictionary[patient_id]['gene_expression'] = gene_expression_patient_dictionary[patient_id][
-            'gene_expression_aliquot']
+    master_patient_dictionary = preprocessing_invert_association_dictionary.create_master_inverted_dictinary(slide_patient_dictionary, gene_expression_patient_dictionary)
 
 
-    with open('../data/compiled_patient_data/tcga_coad_master_patient_dictionary.pkl', 'wb') as f:
-        pickle.dump(master_patient_dictionary, f)
+    # with open('../data/compiled_patient_data/tcga_coad_master_patient_dictionary.pkl', 'wb') as f:
+    #     pickle.dump(master_patient_dictionary, f)
 
 
 if __name__ == "__main__":
