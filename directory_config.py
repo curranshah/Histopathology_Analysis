@@ -7,11 +7,15 @@ PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(PROJECT_ROOT, "data")
 SRC_DIR = os.path.join(PROJECT_ROOT, "src")
 SCRIPTS_DIR = os.path.join(PROJECT_ROOT, "scripts")
+EXPERIMENTS_DIR = os.path.join(PROJECT_ROOT, "experiments")
 
 # Define the local data subdirectories
 METADATA_DATA_DIR = os.path.join(DATA_DIR, "metadata")
 TEST_IMAGES_DATA_DIR = os.path.join(DATA_DIR, "test_images")
 TILES_DATA_DIR = os.path.join(DATA_DIR, "tiles")
+
+# Define the experiments sub-directories
+RESNET50_EXPERIMENTS_DIR = os.path.join(EXPERIMENTS_DIR, "resnet50")
 
 # Define external volumes
 T7_4TB_DIR = os.path.join('/Volumes', 'T7_4TB')

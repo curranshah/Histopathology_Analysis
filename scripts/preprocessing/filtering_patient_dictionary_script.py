@@ -3,7 +3,7 @@ import pickle
 
 def main():
 
-    with open('../data/compiled_patient_data/tcga_coad_master_patient_dictionary.pkl', 'rb') as f:
+    with open('../../data/compiled_patient_data/tcga_coad_master_patient_dictionary.pkl', 'rb') as f:
         master_patient_dictionary = pickle.load(f)
 
     filtered_patient_dictionary = {}
@@ -120,7 +120,7 @@ def main():
             }
 
     # Save the filtered dictionary
-    output_path = '../data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary.pkl'
+    output_path = '../../data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary.pkl'
 
     with open(output_path, 'wb') as f:
         pickle.dump(filtered_patient_dictionary_clean, f)

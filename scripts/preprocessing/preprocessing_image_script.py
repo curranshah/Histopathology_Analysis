@@ -5,7 +5,7 @@ def main():
     # slide_paths = preprocessing_directory.get_svs_images(T7_4TB_TCGA_COAD_SLIDE_DIR,10)
     # slide_path = slide_paths[2] # selecting third slide from the slide paths
 
-    slide_path = "../data/test_images/TCGA-A6-6780-01B-04-BS4.27AD6E4D-3AFA-4510-A89E-FD2474B510A7.svs"
+    slide_path = "../../data/test_images/TCGA-A6-6780-01B-04-BS4.27AD6E4D-3AFA-4510-A89E-FD2474B510A7.svs"
     slide_id = preprocessing_image.get_slide_id_from_file(slide_path)
     slide = preprocessing_image.load_slide(slide_path=slide_path)
     properties = preprocessing_image.get_slide_properties(slide, return_properties=True)

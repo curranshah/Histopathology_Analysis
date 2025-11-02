@@ -4,7 +4,8 @@ from directory_config import tcga_coad_slide_biospec_slide_tsv, tcga_coad_slide_
 
 
 def main():
-    association_dict = preprocessing_sample_sheet.load_association_dict('../data/metadata/tcga_coad_slide_metadata_slide_id.pkl')
+    association_dict = preprocessing_sample_sheet.load_association_dict(
+        '../../data/metadata/tcga_coad_slide_metadata_slide_id.pkl')
     association_dict = preprocessing_sample_sheet.add_slide_sample_sheet_data(association_dict=association_dict, sample_sheet=tcga_coad_slide_biospec_slide_tsv)
     association_dict = preprocessing_sample_sheet.add_sample_sample_sheet_data(association_dict=association_dict, sample_sheet=tcga_coad_slide_biospec_sample_tsv)
     # utility_functions.pickle_metadata_dictionary(association_dict, "tcga_coad_slide_metadata_slide_id_tumor_info_sample_sheet.pkl")

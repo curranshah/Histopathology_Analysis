@@ -107,4 +107,4 @@ def visualize_gradcam(tile_path, feature_dim, gradcam, preprocess, device, save_
     if save_path:
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
 
-    plt.show()
+    # plt.show()
