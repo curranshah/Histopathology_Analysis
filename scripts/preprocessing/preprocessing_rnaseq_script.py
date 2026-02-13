@@ -1,5 +1,5 @@
 import os
-import utility_functions
+from src.utils import utility_functions
 from src.preprocessing import preprocessing_rnaseq
 from directory_config import METADATA_DATA_DIR, T7_4TB_TCGA_COAD_RNASEQ_DIR
 

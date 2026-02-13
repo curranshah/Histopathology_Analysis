@@ -1,7 +1,7 @@
 import os
-import utility_functions
-from src.preprocessing import preprocessing_rnaseq
-from directory_config import METADATA_DATA_DIR, T7_4TB_TCGA_COAD_RNASEQ_DIR
+from src.utils import utility_functions
+from directory_config import METADATA_DATA_DIR
+
 
 def main():
     dictionary_name = "tcga_coad_rna-seq_metadata_aliquot_id_gene_expression_data.pkl"

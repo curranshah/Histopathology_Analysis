@@ -1,4 +1,4 @@
-import utility_functions
+from src.utils import utility_functions
 from src.preprocessing import preprocessing_metadata
 from directory_config import tcga_coad_rnaseq_metadata
 

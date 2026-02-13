@@ -1,8 +1,8 @@
 import os
-import utility_functions
-from src.preprocessing import preprocessing_rnaseq, preprocessing_invert_association_dictionary, preprocessing_image, \
+from src.utils import utility_functions
+from src.preprocessing import preprocessing_invert_association_dictionary, preprocessing_image, \
     preprocessing_directory
-from directory_config import METADATA_DATA_DIR, T7_4TB_TCGA_COAD_RNASEQ_DIR, T7_4TB_PROCESSED_TILES_TCGA_COAD_DIR, \
+from directory_config import METADATA_DATA_DIR, T7_4TB_PROCESSED_TILES_TCGA_COAD_DIR, \
     T7_4TB_TCGA_COAD_SLIDE_DIR
 
 
