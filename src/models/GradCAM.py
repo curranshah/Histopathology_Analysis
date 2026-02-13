@@ -94,9 +94,13 @@ def visualize_gradcam(tile_path, feature_dim, gradcam, preprocess, device, save_
     axes[0].set_title('Original Tile')
     axes[0].axis('off')
 
-    axes[1].imshow(cam_resized, cmap='jet')
+    im = axes[1].imshow(cam_resized, cmap='jet')
     axes[1].set_title(f'Grad-CAM Heatmap\nFeature Dim {feature_dim}')
     axes[1].axis('off')
+
+    # Add colorbar to the heatmap
+    cbar = plt.colorbar(im, ax=axes[1], fraction=0.046, pad=0.04)
+    cbar.set_label('Relative Activation (0=min, 1=max)', rotation=270, labelpad=20)
 
     axes[2].imshow(overlay)
     axes[2].set_title('Overlay')
@@ -108,3 +112,4 @@ def visualize_gradcam(tile_path, feature_dim, gradcam, preprocess, device, save_
         plt.savefig(save_path, dpi=150, bbox_inches='tight')
 
     # plt.show()
+    plt.close()
