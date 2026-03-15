@@ -43,6 +43,11 @@ def pickle_metadata_dictionary(metadata_dictionary,savename):
         pickle.dump(metadata_dictionary, f)
 
 def load_pickled_association_dictionary(pickled_association_dictionary):
+    """
+    Load a pickled association dictionary from disk.
+    :param pickled_association_dictionary: Full file path to the pickled .pkl file
+    :return: The deserialized association dictionary
+    """
     with open(pickled_association_dictionary, 'rb') as f:
         association_dictionary = pickle.load(f)
 

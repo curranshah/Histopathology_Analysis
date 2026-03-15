@@ -291,6 +291,20 @@ def resnet50_gradcam_analysis(extracted_data, save_location, overlay_images=3, t
                                                      save_path=f'{save_location}/low_mechano_img_{x}_rank_{rank}_feature_dim_{idx}.png')
 
 def resnet50_random_forest_correlation(extracted_data, save_location=None, batch_size=32, test_size=0.2, val_test_split=0.5, random_state=42):
+    """
+    Train a Random Forest regressor on ResNet50 features to predict mechanosensation scores.
+    Splits data into train/validation/test sets, trains the model using hyperparameters from
+    RESNET50_RANDOM_FOREST_CONFIG, evaluates on the validation set, and optionally saves the
+    model, data splits, training config, and validation results to disk.
+    :param extracted_data: Dictionary with 'features', 'mechano_scores', and 'metadata' keys,
+    as returned by resnet50_initial_feature_correlation
+    :param save_location: Directory to save outputs to. If None outputs are not saved. Default is None
+    :param batch_size: Unused parameter reserved for future batched inference. Default is 32
+    :param test_size: Fraction of data to hold out as temp set (split into val and test). Default is 0.2
+    :param val_test_split: Fraction of the temp set to use as the test set. Default is 0.5
+    :param random_state: Random seed for reproducibility. Default is 42
+    :return: Trained RandomForestRegressor model
+    """
     features = extracted_data['features']  # Shape: [num_tiles, 2048]
     mechano_scores = np.array(extracted_data['mechano_scores'])  # Shape: [num_tiles]
     metadata = extracted_data['metadata']

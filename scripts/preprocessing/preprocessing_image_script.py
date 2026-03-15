@@ -2,6 +2,10 @@ from src.preprocessing import preprocessing_image, preprocessing_directory
 from directory_config import TILES_DATA_DIR, T7_4TB_TCGA_COAD_SLIDE_DIR
 
 def main():
+    """
+    Process a single whole slide image: load, detect tissue, tile at level 1 with 512x512 tiles
+    and 40% tissue threshold, and save tiles with metadata to the configured tile directory.
+    """
     # slide_paths = preprocessing_directory.get_svs_images(T7_4TB_TCGA_COAD_SLIDE_DIR,10)
     # slide_path = slide_paths[2] # selecting third slide from the slide paths
 

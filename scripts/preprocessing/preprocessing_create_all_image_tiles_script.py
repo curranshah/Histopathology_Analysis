@@ -7,6 +7,11 @@ from directory_config import METADATA_DATA_DIR, T7_4TB_PROCESSED_TILES_TCGA_COAD
 
 
 def main():
+    """
+    Tile all TCGA-COAD whole slide images and save tiles with metadata. Loads the slide association
+    dictionary, iterates over all .svs files, detects tissue, creates 512x512 tiles at level 1 with
+    at least 40% tissue coverage, and saves tiles and metadata under each patient's directory.
+    """
     dictionary_name = "tcga_coad_slide_metadata_slide_id_tumor_info_sample_sheet.pkl"
     pickled_dictionary = os.path.join(METADATA_DATA_DIR, dictionary_name)
     association_dictionary = utility_functions.load_pickled_association_dictionary(pickled_dictionary)

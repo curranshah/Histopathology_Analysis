@@ -2,7 +2,11 @@ import pickle
 
 
 def main():
-
+    """
+    Filter the master patient dictionary to retain only patients that have matched primary tumor
+    slides and gene expression aliquots. Adds a summary of tile counts and average mechanosensation
+    scores to each sample pair, then saves the result as a new pickled dictionary.
+    """
     with open('../../data/compiled_patient_data/tcga_coad_master_patient_dictionary.pkl', 'rb') as f:
         master_patient_dictionary = pickle.load(f)
 

@@ -101,7 +101,13 @@ def debug_tiling(slide, boundary_info, tile_size=512, level=1, max_tiles_to_show
     return all_tiles, tile_info
 
 def debug_tile_coordinates(slide, boundary_info, tile_size=512, level=1):
-    """Debug what coordinates are being generated for tiles."""
+    """
+    Print the tile coordinates that will be generated for a given slide and boundary.
+    :param slide: OpenSlide object
+    :param boundary_info: Dictionary from find_tissue_boundary() with min_x, max_x, min_y, max_y keys
+    :param tile_size: Size of each tile in pixels. Default is 512
+    :param level: Pyramid level to generate coordinates for. Default is 1
+    """
 
     scale_factor = slide.level_downsamples[2] / slide.level_downsamples[level]
 
@@ -124,7 +130,15 @@ def debug_tile_coordinates(slide, boundary_info, tile_size=512, level=1):
             print(f"  Tile ({i},{j}): ({x}, {y}) to ({x + tile_size}, {y + tile_size})")
 
 def debug_actual_extraction(slide, boundary_info, tile_size=512, level=1):
-    """Debug the actual extraction process step by step."""
+    """
+    Step through the tile extraction process and print intermediate values for debugging.
+    Shows original boundary coordinates, the scale factor applied, the scaled coordinates,
+    and sample pixel values from the first extracted tiles.
+    :param slide: OpenSlide object
+    :param boundary_info: Dictionary from find_tissue_boundary() with min_x, max_x, min_y, max_y keys
+    :param tile_size: Size of each tile in pixels. Default is 512
+    :param level: Pyramid level to extract tiles at. Default is 1
+    """
 
     # Step 1: Show original boundary (Level 2)
     print(f"Original boundary (Level 2):")

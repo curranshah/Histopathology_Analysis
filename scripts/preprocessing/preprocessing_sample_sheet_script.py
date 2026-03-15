@@ -4,6 +4,10 @@ from directory_config import tcga_coad_slide_biospec_slide_tsv, tcga_coad_slide_
 
 
 def main():
+    """
+    Add slide-level and sample-level pathology data from the TCGA biospecimen sample sheets
+    to the slide association dictionary.
+    """
     association_dict = preprocessing_sample_sheet.load_association_dict(
         '../../data/metadata/tcga_coad_slide_metadata_slide_id.pkl')
     association_dict = preprocessing_sample_sheet.add_slide_sample_sheet_data(association_dict=association_dict, sample_sheet=tcga_coad_slide_biospec_slide_tsv)

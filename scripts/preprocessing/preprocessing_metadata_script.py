@@ -4,6 +4,10 @@ from directory_config import tcga_coad_rnaseq_metadata
 
 
 def main():
+    """
+    Parse TCGA-COAD RNA-seq metadata to build an aliquot-keyed association dictionary and save it
+    as a pickled file.
+    """
     # association_dict = preprocessing_metadata.parse_slide_metadata_patient_id(tcga_coad_slide_metadata)
     # print(f"Number of patients:{len(association_dict)}")
     # total_slides = 0

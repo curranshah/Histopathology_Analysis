@@ -88,6 +88,14 @@ def find_key_by_filename(association_dict, target_filename):
     return None
 
 def create_mechanosensation_score(expression_df, mechanosensation_gene_list=mechanosensation_genes):
+    """
+    Calculate a mechanosensation score as the mean TPM expression across mechanosensitive genes.
+
+    :param expression_df: Pandas DataFrame with 'gene_name' and 'tpm_unstranded' columns
+    :param mechanosensation_gene_list: List of gene names to include in the score. Defaults to the
+    combined mechanosensitive ion channel and receptor gene lists from geneset_config
+    :return: Mean TPM expression value across available mechanosensitive genes, or None if no genes found
+    """
     dataframe_gene_index = expression_df.set_index('gene_name')
     dataframe_gene_index.index.name = None
     available_genes = [gene for gene in mechanosensation_gene_list if gene in dataframe_gene_index.index]

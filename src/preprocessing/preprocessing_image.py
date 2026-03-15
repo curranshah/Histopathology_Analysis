@@ -56,6 +56,10 @@ def get_slide_properties(slide, return_properties=False):
     return property_dict if return_properties else None
 
 def get_slide_channel_information(slide):
+    """
+    Print the number of channels in a slide image by sampling a small region at level 2.
+    :param slide: OpenSlide object
+    """
     # Extract tiny sample to check shape
     region = slide.read_region((0, 0), 2, (10, 10))
     region_array = np.array(region)
@@ -67,8 +71,9 @@ def get_slide_channel_information(slide):
 def detect_tissue_simple(slide_image, tuning_value=230):
     """
     Detect tissue versus background by using brightness thresholding
-    :param image_rgb: Slide image with only RGB channels i.e. no alpha channel
-    :return: Mask of the tissue region
+    :param slide_image: OpenSlide object to extract the level 2 thumbnail from
+    :param tuning_value: Grayscale threshold below which pixels are classified as tissue. Default is 230
+    :return: Tuple of (thumbnail PIL image, boolean tissue mask numpy array)
     """
 
     # Load the level 2 ("thumbnail") image
@@ -201,6 +206,12 @@ def find_tissue_boundary(slide_image, tissue_mask, min_area=2000, plot_bounding_
     return boundary_info
 
 def calculate_tile_tissue_percentage(tile_rgb, tuning_value=230):
+    """
+    Calculate the percentage of a tile that contains tissue using brightness thresholding.
+    :param tile_rgb: PIL RGB image of a single tile
+    :param tuning_value: Grayscale threshold below which pixels are classified as tissue. Default is 230
+    :return: Percentage of tile pixels classified as tissue (0-100)
+    """
     tile_image_array = np.array(tile_rgb)
 
     # Grayscale the image
@@ -290,6 +301,11 @@ def create_tiling(slide_image, boundary_info, tile_size=512, level=1, tissue_thr
     return extracted_tiles_rgb, extracted_tiles_info
 
 def plot_tiling(tiles):
+    """
+    Display the first 6 tiles from a list of tile info dictionaries in a 2x3 grid.
+    :param tiles: List of tile info dictionaries from create_tiling(), each containing 'tile_image',
+    'tile_id', and 'tissue_percentage' keys
+    """
     # Show first few tiles
     if tiles:
         fig, axes = plt.subplots(2, 3, figsize=(15, 10))
@@ -520,7 +536,11 @@ def save_tiles_with_metadata(extracted_tiles_rgb, extracted_tiles_info, slide_id
     return saved_paths, metadata_path
 
 def debug(slide_image):
-
+    """
+    Print grayscale brightness statistics and pixel distribution for a slide's level 2 thumbnail.
+    Useful for tuning the threshold value used in detect_tissue_simple.
+    :param slide_image: OpenSlide object
+    """
     # Test your function and examine the intermediate steps
     # thumbnail = slide_image.read_region((0, 0), 2, slide_image.level_dimensions[2])
 

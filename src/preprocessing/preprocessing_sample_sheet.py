@@ -8,6 +8,11 @@ from directory_config import tcga_coad_slide_biospec_sample_tsv, tcga_coad_slide
 # of association dictionary created using preprocessing_metadata.parse_slide_metadata_slide_id
 
 def load_association_dict(pickled_dataframe_path):
+    """
+    Load a pickled association dictionary from disk.
+    :param pickled_dataframe_path: Full file path to the pickled .pkl file
+    :return: The deserialized association dictionary
+    """
     with open(pickled_dataframe_path, 'rb') as f:
         association_dict = pickle.load(f)
 

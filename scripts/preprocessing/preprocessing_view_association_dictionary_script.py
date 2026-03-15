@@ -4,6 +4,10 @@ from directory_config import METADATA_DATA_DIR
 
 
 def main():
+    """
+    Load a pickled association dictionary and print all key-value pairs. Useful for inspecting
+    dictionary contents during development.
+    """
     dictionary_name = "tcga_coad_rna-seq_metadata_aliquot_id_gene_expression_data.pkl"
     # dictionary_name = "tcga_coad_slide_metadata_slide_id_tumor_info_sample_sheet.pkl"
     # dictionary_name = "tcga_coad_slide_metadata_slide_id_sample_sheet.pkl"
