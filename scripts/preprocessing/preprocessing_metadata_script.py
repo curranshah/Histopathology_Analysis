@@ -1,45 +1,60 @@
+import argparse
+import os
+
 from src.utils import utility_functions
 from src.preprocessing import preprocessing_metadata
-from directory_config import tcga_coad_rnaseq_metadata
+from directory_config import METADATA_DATA_DIR, tcga_coad_rnaseq_metadata, tcga_coad_slide_metadata
+
+# What differs between the two modes: how to parse, what to read, and what to save as
+METADATA_TYPES = {
+    'slide': {
+        'parser': preprocessing_metadata.parse_slide_metadata_slide_id,
+        'input': tcga_coad_slide_metadata,
+        'output': 'tcga_coad_slide_metadata_slide_id.pkl'
+    },
+    'rnaseq': {
+        'parser': preprocessing_metadata.parse_rnaseq_metadata_submitter_id,
+        'input': tcga_coad_rnaseq_metadata,
+        'output': 'tcga_coad_rna-seq_metadata_aliquot_id.pkl'
+    }
+}
+
+
+def parse_args():
+    """
+    Read the command line options.
+    :return: Namespace with type ('slide' or 'rnaseq') and overwrite (bool)
+    """
+    parser = argparse.ArgumentParser(description='Build an association dictionary from TCGA-COAD metadata.')
+    parser.add_argument('--type', choices=list(METADATA_TYPES), required=True,
+                        help='Which metadata to parse')
+    parser.add_argument('--overwrite', action='store_true',
+                        help='Replace the output file if it already exists')
+    return parser.parse_args()
 
 
 def main():
     """
-    Parse TCGA-COAD RNA-seq metadata to build an aliquot-keyed association dictionary and save it
-    as a pickled file.
+    Parse TCGA-COAD slide or RNA-seq metadata into an association dictionary (keyed by slide or
+    aliquot) and save it as a pickled file.
     """
-    # association_dict = preprocessing_metadata.parse_slide_metadata_patient_id(tcga_coad_slide_metadata)
-    # print(f"Number of patients:{len(association_dict)}")
-    # total_slides = 0
-    # for patient_id, slides in association_dict.items():
-    #     total_slides += len(slides)
-    #
-    # print(f"Total slides: {total_slides}")
-    # association_dict, _ = preprocessing_metadata.parse_slide_metadata_slide_id(tcga_coad_slide_metadata)
-    # print(f"Number of slides:{len(association_dict)}")
-    #
-    # unique_ids = []
-    # for slide_id, value in association_dict.items():
-    #     patient_id = value['patient_id']
-    #     if patient_id not in unique_ids:
-    #         unique_ids.append(patient_id)
-    # total_patients = len(unique_ids)
-    #
-    # print(f"Total patients: {total_patients}")
+    args = parse_args()
+    config = METADATA_TYPES[args.type]
 
-    rnaseq_association_dict, _ = preprocessing_metadata.parse_rnaseq_metadata_submitter_id(tcga_coad_rnaseq_metadata)
-    print(f"Number of RNA-seq files: {len(rnaseq_association_dict)}")
+    output_path = os.path.join(METADATA_DATA_DIR, config['output'])
+    if os.path.exists(output_path) and not args.overwrite:
+        raise SystemExit(f"{output_path} already exists. Use --overwrite to replace it.")
 
-    unique_ids = []
-    for slide_id, value in rnaseq_association_dict.items():
-        patient_id = value['patient_id']
-        if patient_id not in unique_ids:
-            unique_ids.append(patient_id)
-    total_patients = len(unique_ids)
+    association_dict, repeated_ids = config['parser'](config['input'])
+    patient_ids = {info['patient_id'] for info in association_dict.values()}
 
-    print(f"Total patients: {total_patients}")
+    print(f"Number of {args.type} entries: {len(association_dict)}")
+    print(f"Total patients: {len(patient_ids)}")
+    print(f"Repeated IDs skipped: {len(repeated_ids)}")
 
-    utility_functions.pickle_metadata_dictionary(rnaseq_association_dict, "tcga_coad_rna-seq_metadata_aliquot_id.pkl")
+    utility_functions.pickle_metadata_dictionary(association_dict, config['output'])
+    print(f"Saved to {output_path}")
+
 
 if __name__ == "__main__":
     main()
