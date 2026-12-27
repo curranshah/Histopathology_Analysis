@@ -79,3 +79,14 @@ See [`PIPELINE.md`](PIPELINE.md) for the full step-by-step guide. At a high leve
 | `directory_config.py` | Set all input data and output directory paths before running |
 | `geneset_config.py` | Define which genes contribute to the mechanosensation score |
 | `training_config.py` | Tune Random Forest hyperparameters (n_estimators, max_depth, etc.) |
+
+## Known Limitations
+
+- **No stain normalization.** Tiles are used with their original colors. TCGA slides come from many
+  hospitals with different staining and scanners, so the ResNet50 features may partly reflect where a
+  slide was prepared instead of its biology. The ImageNet normalization applied before ResNet50 only
+  rescales pixel values with fixed constants; it does not correct for stain differences.
+- **No tile quality filtering.** Tiles are kept based on tissue coverage alone (a brightness threshold),
+  so blurry tiles, folds, and pen marks are not removed.
+- **No magnification check.** All slides are tiled at pyramid level 1 without comparing their scan
+  magnification, so tissue scale may vary between slides.
