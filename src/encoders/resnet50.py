@@ -14,7 +14,7 @@ from tqdm import tqdm
 from scipy.stats import pearsonr, spearmanr
 
 from directory_config import RESNET50_EXPERIMENTS_DIR
-import src.utils.utility_functions, src.models.GradCAM
+import src.utils.utility_functions, src.encoders.GradCAM
 
 
 def resnet50_initial_feature_correlation(filtered_patient_dictionary_clean, save_location=None, batch_size=32, testing_mode=False,
@@ -254,7 +254,7 @@ def resnet50_gradcam_analysis(extracted_data, save_location, overlay_images=3, t
     target_layer = resnet50_gradcam.layer4[-1].conv3  # Last conv layer before pooling
 
     # Create Grad-CAM object
-    gradcam = src.models.GradCAM.GradCAM(resnet50_gradcam, target_layer)
+    gradcam = src.encoders.GradCAM.GradCAM(resnet50_gradcam, target_layer)
 
     print("Grad-CAM initialized!")
     print(f"Target layer: {target_layer}")
@@ -267,7 +267,7 @@ def resnet50_gradcam_analysis(extracted_data, save_location, overlay_images=3, t
         for rank, idx in enumerate(top_positive_idx[:top_dim], 1):
                 high_mechano_idx = high_mechano_indices[x]
                 high_tile_path = metadata[high_mechano_idx]['tile_path']
-                src.models.GradCAM.visualize_gradcam(high_tile_path,
+                src.encoders.GradCAM.visualize_gradcam(high_tile_path,
                                                      feature_dim=idx,
                                                      gradcam=gradcam,
                                                      preprocess=preprocess,
@@ -278,7 +278,7 @@ def resnet50_gradcam_analysis(extracted_data, save_location, overlay_images=3, t
             # Save 3 lowest mechanosensation score images with top_dim ResNet50 dimensions
                 low_mechano_idx = low_mechano_indices[x]
                 low_tile_path = metadata[low_mechano_idx]['tile_path']
-                src.models.GradCAM.visualize_gradcam(low_tile_path,
+                src.encoders.GradCAM.visualize_gradcam(low_tile_path,
                                                      feature_dim=idx,
                                                      gradcam=gradcam,
                                                      preprocess=preprocess,

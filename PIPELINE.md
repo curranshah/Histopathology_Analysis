@@ -105,18 +105,32 @@ Run one of the following depending on whether you want to process one slide or a
 
 ---
 
-## Phase 7 — Train ResNet50 + Random Forest Model
+## Phase 7 — Choose Training, Validation, and Test Patients
+
+**Script:** `scripts/preprocessing/create_patient_split_script.py`
+- **Options:** `--overwrite`
+- **Input:** `data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary_log_zscore.pkl` (from Step 6)
+- **Output:** `data/compiled_patient_data/tcga_coad_patient_split.json`
+  — the patients in each set (80% training, 10% validation, 10% testing)
+- **Note:** Only run this once. Every encoder and head uses the same saved split so that they can be compared,
+  and replacing it can change the test patients.
+
+---
+
+## Phase 8 — Train ResNet50 + Random Forest Model
 
 **Script:** `scripts/models/resnet50_script.py`
 - **Options:** `--stages` (one or more of `extract`, `gradcam`, `train`), `--run`, `--output-run`, `--overwrite`
-- **Input:** `data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary_log_zscore.pkl` (from Step 6)
+- **Input:**
+  - `data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary_log_zscore.pkl` (from Step 6)
+  - `data/compiled_patient_data/tcga_coad_patient_split.json` (from Step 7)
 - **Output:** Saved to `experiments/resnet50/run_{timestamp}/`:
   - `extracted_features.pkl` — ResNet50 2048-dim feature vectors for all tiles
   - `rf_model.pkl` — trained Random Forest regressor
   - `data_splits.pkl` — train/val/test split arrays and the patients in each. All of a patient's tiles stay in one split
   - `correlation_results.pkl` — per-dimension Pearson correlations with mechano_score
   - `training_config.pkl` — Random Forest hyperparameters used
-  - `validation_results.pkl` — R², RMSE, MAE on the validation set
+  - `validation_results.pkl` — R², RMSE, MAE, and Spearman correlation on the validation set, with one prediction per patient
   - GradCAM overlay images for high/low mechanosensation tiles
 - **Note:** `extract` and `gradcam` need the external drive. `train` only needs a saved
   `extracted_features.pkl`; scores are looked up again from the patient dictionary.

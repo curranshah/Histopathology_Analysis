@@ -1,13 +1,16 @@
 import argparse
+import json
 import os
 import pickle
 
-from src.models.resnet50 import resnet50_initial_feature_correlation, resnet50_gradcam_analysis
-from src.training.random_forest import train_random_forest
+from src.heads.random_forest import RandomForestHead
+from src.encoders.resnet50 import resnet50_initial_feature_correlation, resnet50_gradcam_analysis
+from src.training.train_head import train_head
 from src.training.training_data import update_mechano_scores
 from directory_config import COMPILED_PATIENT_DATA_DIR, RESNET50_EXPERIMENTS_DIR, T7_4TB_PROCESSED_TILES_TCGA_COAD_DIR
 
 DICTIONARY_NAME = 'tcga_coad_filtered_primary_tumor_patient_dictionary_log_zscore.pkl'
+PATIENT_SPLIT_NAME = 'tcga_coad_patient_split.json'
 FEATURES_NAME = 'extracted_features.pkl'
 
 # The files each stage writes to the run folder, used to avoid replacing earlier results by accident
@@ -68,6 +71,9 @@ def check_before_running(stages, features_location, save_location, overwrite):
     if not os.path.exists(os.path.join(COMPILED_PATIENT_DATA_DIR, DICTIONARY_NAME)):
         raise SystemExit(f"{DICTIONARY_NAME} not found. Run filtering_patient_dictionary_script.py first.")
 
+    if 'train' in stages and not os.path.exists(os.path.join(COMPILED_PATIENT_DATA_DIR, PATIENT_SPLIT_NAME)):
+        raise SystemExit(f"{PATIENT_SPLIT_NAME} not found. Run create_patient_split_script.py first.")
+
 
 def main():
     """
@@ -97,7 +103,9 @@ def main():
         resnet50_gradcam_analysis(extracted_data=extracted_data, save_location=save_location, overlay_images=10)
 
     if 'train' in args.stages:
-        train_random_forest(extracted_data=extracted_data, save_location=save_location)
+        with open(os.path.join(COMPILED_PATIENT_DATA_DIR, PATIENT_SPLIT_NAME)) as f:
+            patient_split = json.load(f)
+        train_head(RandomForestHead(), extracted_data, patient_split, save_location=save_location)
 
     print(f"Finished {', '.join(s for s in STAGE_OUTPUTS if s in args.stages)}. Results are in {save_location}")
 

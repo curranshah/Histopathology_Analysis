@@ -50,8 +50,9 @@ installing the Python bindings.
 │   └── models/               # Model training and evaluation scripts
 ├── src/
 │   ├── preprocessing/        # Preprocessing logic (metadata, image, RNA-seq)
-│   ├── models/               # ResNet50 feature extraction, GradCAM
-│   ├── training/             # Patient split, score lookup, Random Forest (shared by all encoders)
+│   ├── encoders/             # Models that turn tiles into features (ResNet50), GradCAM
+│   ├── heads/                # Models that predict scores from image features (Random Forest)
+│   ├── training/             # Patient split, score lookup, training, evaluation (shared by all heads)
 │   └── utils/                # Shared utilities (device selection, pickling)
 ├── data/
 │   ├── metadata/             # Pickled association dictionaries
@@ -71,7 +72,8 @@ See [`PIPELINE.md`](PIPELINE.md) for the full step-by-step guide. At a high leve
 4. Tile whole slide images → `scripts/preprocessing/preprocessing_create_all_image_tiles_script.py`
 5. Build master patient dictionary → `scripts/preprocessing/preprocessing_invert_association_dictionary_script.py`
 6. Filter to matched primary tumor patients → `scripts/preprocessing/filtering_patient_dictionary_script.py`
-7. Train ResNet50 + Random Forest model → `scripts/models/resnet50_script.py`
+7. Choose training, validation, and test patients → `scripts/preprocessing/create_patient_split_script.py`
+8. Train ResNet50 + Random Forest model → `scripts/models/resnet50_script.py`
 
 ## Configuration
 
