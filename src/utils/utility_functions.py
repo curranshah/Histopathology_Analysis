@@ -106,9 +106,3 @@ def add_tiled_image_paths(association_dictionary, tile_directory):
                 tile_metadata_dictionary = read_tile_metadata(json_file)
 
         continue
-
-test_path = '/data/tiles'
-dictionary_name = "tcga_coad_slide_metadata_slide_id_tumor_info_sample_sheet.pkl"
-pickled_dictionary = os.path.join(METADATA_DATA_DIR, dictionary_name)
-association_dictionary = load_pickled_association_dictionary(pickled_dictionary)
-add_tiled_image_paths(association_dictionary, tile_directory=test_path)

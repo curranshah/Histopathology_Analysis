@@ -13,6 +13,7 @@ EXPERIMENTS_DIR = os.path.join(PROJECT_ROOT, "experiments")
 METADATA_DATA_DIR = os.path.join(DATA_DIR, "metadata")
 TEST_IMAGES_DATA_DIR = os.path.join(DATA_DIR, "test_images")
 TILES_DATA_DIR = os.path.join(DATA_DIR, "tiles")
+COMPILED_PATIENT_DATA_DIR = os.path.join(DATA_DIR, "compiled_patient_data")
 
 # Define the experiments sub-directories
 RESNET50_EXPERIMENTS_DIR = os.path.join(EXPERIMENTS_DIR, "resnet50")

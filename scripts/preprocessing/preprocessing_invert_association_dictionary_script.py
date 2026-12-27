@@ -3,7 +3,7 @@ import os
 from src.utils import utility_functions
 from pathlib import Path
 from src.preprocessing import preprocessing_invert_association_dictionary
-from directory_config import (METADATA_DATA_DIR, T7_4TB_PROCESSED_TILES_TCGA_COAD_DIR)
+from directory_config import METADATA_DATA_DIR, T7_4TB_PROCESSED_TILES_TCGA_COAD_DIR, COMPILED_PATIENT_DATA_DIR
 
 def main():
     """
@@ -34,7 +34,7 @@ def main():
     master_patient_dictionary = preprocessing_invert_association_dictionary.create_master_inverted_dictinary(slide_patient_dictionary, gene_expression_patient_dictionary)
 
 
-    # with open('../data/compiled_patient_data/tcga_coad_master_patient_dictionary.pkl', 'wb') as f:
+    # with open(os.path.join(COMPILED_PATIENT_DATA_DIR,'tcga_coad_master_patient_dictionary.pkl'), 'wb') as f:
     #     pickle.dump(master_patient_dictionary, f)
 
 

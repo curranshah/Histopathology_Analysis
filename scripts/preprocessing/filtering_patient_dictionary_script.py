@@ -1,4 +1,7 @@
+import os
 import pickle
+
+from directory_config import COMPILED_PATIENT_DATA_DIR
 
 
 def main():
@@ -7,7 +10,7 @@ def main():
     slides and gene expression aliquots. Adds a summary of tile counts and average mechanosensation
     scores to each sample pair, then saves the result as a new pickled dictionary.
     """
-    with open('../../data/compiled_patient_data/tcga_coad_master_patient_dictionary.pkl', 'rb') as f:
+    with open(os.path.join(COMPILED_PATIENT_DATA_DIR, 'tcga_coad_master_patient_dictionary.pkl'), 'rb') as f:
         master_patient_dictionary = pickle.load(f)
 
     filtered_patient_dictionary = {}
@@ -124,7 +127,7 @@ def main():
             }
 
     # Save the filtered dictionary
-    output_path = '../../data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary.pkl'
+    output_path = os.path.join(COMPILED_PATIENT_DATA_DIR, 'tcga_coad_filtered_primary_tumor_patient_dictionary.pkl')
 
     with open(output_path, 'wb') as f:
         pickle.dump(filtered_patient_dictionary_clean, f)

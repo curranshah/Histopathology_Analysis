@@ -18,6 +18,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    pickled_dictionary = os.path.join(METADATA_DATA_DIR, "tcga_coad_slide_metadata_slide_id_tumor_info_sample_sheet.pkl")
-    dictionary = utility_functions.load_pickled_association_dictionary(pickled_dictionary)
-    print(dictionary)
