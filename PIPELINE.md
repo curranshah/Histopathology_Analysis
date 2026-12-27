@@ -3,6 +3,15 @@
 This document describes the order in which scripts should be run to go from raw TCGA data
 to a trained model. Each step lists its inputs, outputs, and the script to run.
 
+**Running scripts:** run them as modules from the project root, with the virtual environment active:
+
+```bash
+python -m scripts.preprocessing.preprocessing_metadata_script --type slide
+```
+
+Add `--help` to see a script's options. Scripts with an `--overwrite` option stop if their output
+already exists, unless you pass it. The two tiling scripts replace existing tiles without asking.
+
 ---
 
 ## Phase 1 — Build Metadata Dictionaries
@@ -11,12 +20,14 @@ These two steps are independent of each other and can be run in either order.
 
 ### 1a. Parse slide metadata
 **Script:** `scripts/preprocessing/preprocessing_metadata_script.py`
+- **Options:** `--type slide`, `--overwrite`
 - **Input:** TCGA slide metadata JSON (`tcga_coad_slide_metadata` in `directory_config.py`)
 - **Output:** `data/metadata/tcga_coad_slide_metadata_slide_id.pkl`
   — slide-keyed dictionary with `patient_id`, `sample_submitter_id`, and `filename`
 
 ### 1b. Parse RNA-seq metadata
-**Script:** `scripts/preprocessing/preprocessing_metadata_script.py` *(toggle commented lines)*
+**Script:** `scripts/preprocessing/preprocessing_metadata_script.py`
+- **Options:** `--type rnaseq`, `--overwrite`
 - **Input:** TCGA RNA-seq metadata JSON (`tcga_coad_rnaseq_metadata` in `directory_config.py`)
 - **Output:** `data/metadata/tcga_coad_rna-seq_metadata_aliquot_id.pkl`
   — aliquot-keyed dictionary with `patient_id`, `sample_submitter_id`, and `filename`
@@ -26,19 +37,20 @@ These two steps are independent of each other and can be run in either order.
 ## Phase 2 — Enrich Slide Dictionary with Sample Sheet Data
 
 **Script:** `scripts/preprocessing/preprocessing_sample_sheet_script.py`
+- **Options:** `--overwrite`
 - **Input:**
   - `data/metadata/tcga_coad_slide_metadata_slide_id.pkl` (from Step 1a)
   - Slide biospecimen TSV (`tcga_coad_slide_biospec_slide_tsv` in `directory_config.py`)
   - Sample biospecimen TSV (`tcga_coad_slide_biospec_sample_tsv` in `directory_config.py`)
 - **Output:** `data/metadata/tcga_coad_slide_metadata_slide_id_tumor_info_sample_sheet.pkl`
   — slide dictionary enriched with pathology fields (percent tumor cells, necrosis, etc.)
-- **Note:** The save line is currently commented out in the script — uncomment it before running.
 
 ---
 
 ## Phase 3 — Add Gene Expression Data and Mechanosensation Scores
 
 **Script:** `scripts/preprocessing/preprocessing_rnaseq_script.py`
+- **Options:** `--overwrite`
 - **Input:**
   - `data/metadata/tcga_coad_rna-seq_metadata_aliquot_id.pkl` (from Step 1b)
   - Raw RNA-seq `.tsv` files (`T7_4TB_TCGA_COAD_RNASEQ_DIR` in `directory_config.py`)
@@ -69,19 +81,21 @@ Run one of the following depending on whether you want to process one slide or a
 ## Phase 5 — Build Master Patient Dictionary
 
 **Script:** `scripts/preprocessing/preprocessing_invert_association_dictionary_script.py`
+- **Options:** `--overwrite`
 - **Input:**
   - `data/metadata/tcga_coad_slide_metadata_slide_id_tumor_info_sample_sheet.pkl` (from Step 2)
   - `data/metadata/tcga_coad_rna-seq_metadata_aliquot_id_gene_expression_data.pkl` (from Step 3)
   - Tiled image directories (from Step 4)
 - **Output:** `data/compiled_patient_data/tcga_coad_master_patient_dictionary.pkl`
   — patient-keyed dictionary combining slide info (with tile paths) and gene expression data
-- **Note:** The save line is currently commented out in the script — uncomment it before running.
+- **Note:** The external drive must be plugged in. The script stops without saving if it finds no tiles.
 
 ---
 
 ## Phase 6 — Filter to Matched Primary Tumor Patients
 
 **Script:** `scripts/preprocessing/filtering_patient_dictionary_script.py`
+- **Options:** `--overwrite`
 - **Input:** `data/compiled_patient_data/tcga_coad_master_patient_dictionary.pkl` (from Step 5)
 - **Output:** `data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary.pkl`
   — patients who have at least one matched primary tumor slide + RNA-seq aliquot pair,
@@ -92,21 +106,34 @@ Run one of the following depending on whether you want to process one slide or a
 ## Phase 7 — Train ResNet50 + Random Forest Model
 
 **Script:** `scripts/models/resnet50_script.py`
+- **Options:** `--stages` (one or more of `extract`, `gradcam`, `train`), `--run`, `--overwrite`
 - **Input:** `data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary.pkl` (from Step 6)
 - **Output:** Saved to `experiments/resnet50/run_{timestamp}/`:
   - `extracted_features.pkl` — ResNet50 2048-dim feature vectors for all tiles
   - `rf_model.pkl` — trained Random Forest regressor
   - `data_splits.pkl` — train/val/test split arrays
   - `correlation_results.pkl` — per-dimension Pearson correlations with mechano_score
+  - `training_config.pkl` — Random Forest hyperparameters used
   - `validation_results.pkl` — R², RMSE, MAE on the validation set
   - GradCAM overlay images for high/low mechanosensation tiles
-- **Note:** Feature extraction and model training are controlled separately by commenting/uncommenting
-  lines in `main()`. Re-runs can load a previously extracted `extracted_features.pkl` directly
-  to skip the feature extraction step.
+- **Note:** `extract` and `gradcam` need the external drive. `train` only needs a saved
+  `extracted_features.pkl`.
+
+```bash
+# Everything, in a new timestamped run folder
+python -m scripts.models.resnet50_script --stages extract gradcam train
+
+# Train only, using features saved by an earlier run
+python -m scripts.models.resnet50_script --stages train --run run_20251101_230746
+```
 
 ---
 
 ## Utility
 
 **View any dictionary:** `scripts/preprocessing/preprocessing_view_association_dictionary_script.py`
-— Swap in any `.pkl` filename to inspect its contents.
+— Pass the name of any `.pkl` file in `data/metadata/` or `data/compiled_patient_data/`:
+
+```bash
+python -m scripts.preprocessing.preprocessing_view_association_dictionary_script tcga_coad_slide_metadata_slide_id.pkl
+```

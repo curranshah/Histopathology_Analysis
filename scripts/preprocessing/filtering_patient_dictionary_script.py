@@ -1,7 +1,22 @@
+import argparse
 import os
 import pickle
 
 from directory_config import COMPILED_PATIENT_DATA_DIR
+
+INPUT_NAME = 'tcga_coad_master_patient_dictionary.pkl'
+OUTPUT_NAME = 'tcga_coad_filtered_primary_tumor_patient_dictionary.pkl'
+
+
+def parse_args():
+    """
+    Read the command line options.
+    :return: Namespace with overwrite (bool)
+    """
+    parser = argparse.ArgumentParser(description='Keep only patients with matched primary tumor slides and RNA-seq data.')
+    parser.add_argument('--overwrite', action='store_true',
+                        help='Replace the output file if it already exists')
+    return parser.parse_args()
 
 
 def main():
@@ -10,7 +25,13 @@ def main():
     slides and gene expression aliquots. Adds a summary of tile counts and average mechanosensation
     scores to each sample pair, then saves the result as a new pickled dictionary.
     """
-    with open(os.path.join(COMPILED_PATIENT_DATA_DIR, 'tcga_coad_master_patient_dictionary.pkl'), 'rb') as f:
+    args = parse_args()
+
+    output_path = os.path.join(COMPILED_PATIENT_DATA_DIR, OUTPUT_NAME)
+    if os.path.exists(output_path) and not args.overwrite:
+        raise SystemExit(f"{output_path} already exists. Use --overwrite to replace it.")
+
+    with open(os.path.join(COMPILED_PATIENT_DATA_DIR, INPUT_NAME), 'rb') as f:
         master_patient_dictionary = pickle.load(f)
 
     filtered_patient_dictionary = {}
@@ -127,10 +148,9 @@ def main():
             }
 
     # Save the filtered dictionary
-    output_path = os.path.join(COMPILED_PATIENT_DATA_DIR, 'tcga_coad_filtered_primary_tumor_patient_dictionary.pkl')
-
     with open(output_path, 'wb') as f:
         pickle.dump(filtered_patient_dictionary_clean, f)
+    print(f"Saved to {output_path}")
 
 if __name__ == "__main__":
     main()
