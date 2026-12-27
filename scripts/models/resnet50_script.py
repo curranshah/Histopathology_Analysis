@@ -2,8 +2,9 @@ import argparse
 import os
 import pickle
 
-from src.models.resnet50 import (resnet50_initial_feature_correlation, resnet50_gradcam_analysis,
-                                 resnet50_random_forest_correlation, update_mechano_scores)
+from src.models.resnet50 import resnet50_initial_feature_correlation, resnet50_gradcam_analysis
+from src.training.random_forest import train_random_forest
+from src.training.training_data import update_mechano_scores
 from directory_config import COMPILED_PATIENT_DATA_DIR, RESNET50_EXPERIMENTS_DIR, T7_4TB_PROCESSED_TILES_TCGA_COAD_DIR
 
 DICTIONARY_NAME = 'tcga_coad_filtered_primary_tumor_patient_dictionary_log_zscore.pkl'
@@ -96,7 +97,7 @@ def main():
         resnet50_gradcam_analysis(extracted_data=extracted_data, save_location=save_location, overlay_images=10)
 
     if 'train' in args.stages:
-        resnet50_random_forest_correlation(extracted_data=extracted_data, save_location=save_location)
+        train_random_forest(extracted_data=extracted_data, save_location=save_location)
 
     print(f"Finished {', '.join(s for s in STAGE_OUTPUTS if s in args.stages)}. Results are in {save_location}")
 

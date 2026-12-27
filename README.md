@@ -50,7 +50,8 @@ installing the Python bindings.
 │   └── models/               # Model training and evaluation scripts
 ├── src/
 │   ├── preprocessing/        # Preprocessing logic (metadata, image, RNA-seq)
-│   ├── models/               # ResNet50 feature extraction, GradCAM, Random Forest
+│   ├── models/               # ResNet50 feature extraction, GradCAM
+│   ├── training/             # Patient split, score lookup, Random Forest (shared by all encoders)
 │   └── utils/                # Shared utilities (device selection, pickling)
 ├── data/
 │   ├── metadata/             # Pickled association dictionaries
