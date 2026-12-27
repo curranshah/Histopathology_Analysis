@@ -2,10 +2,14 @@ import argparse
 import os
 import pickle
 
+import numpy as np
+import pandas as pd
+
+from src.preprocessing.preprocessing_rnaseq import mechanosensation_genes
 from directory_config import COMPILED_PATIENT_DATA_DIR
 
 INPUT_NAME = 'tcga_coad_master_patient_dictionary.pkl'
-OUTPUT_NAME = 'tcga_coad_filtered_primary_tumor_patient_dictionary.pkl'
+OUTPUT_NAME = 'tcga_coad_filtered_primary_tumor_patient_dictionary_log_zscore.pkl'
 
 
 def parse_args():
@@ -19,11 +23,44 @@ def parse_args():
     return parser.parse_args()
 
 
+def add_log_zscore_scores(patient_dictionary):
+    """
+    Replace each aliquot's mechano_score with the average z-score of log2(TPM + 1) across the
+    mechanosensitive genes, so that every gene counts equally. The original score (mean TPM) is kept
+    as mechano_score_raw.
+
+    Each gene is compared across every aliquot in the dictionary, including patients later used for
+    testing. That is fine for exploring, but final results should use training patients only.
+    :param patient_dictionary: Filtered patient dictionary. Its aliquots are updated in place
+    """
+    aliquots = {aliquot_id: info
+                for patient in patient_dictionary.values()
+                for pair in patient['sample_pairs'].values()
+                for aliquot_id, info in pair['aliquots'].items()
+                if 'rnaseq_data' in info}
+
+    # One row per aliquot, one column per gene
+    tpm = pd.DataFrame({
+        aliquot_id: info['rnaseq_data'].set_index('gene_name')['tpm_unstranded'].loc[mechanosensation_genes]
+        for aliquot_id, info in aliquots.items()
+    }).T.astype(float)
+
+    # Compare each gene with the other aliquots, then average the genes for each aliquot
+    logged = np.log2(tpm + 1)
+    scores = ((logged - logged.mean()) / logged.std()).mean(axis=1) # calculate z-scores
+
+    for aliquot_id, info in aliquots.items():
+        info['mechano_score_raw'] = info['mechano_score']
+        info['mechano_score'] = scores[aliquot_id]
+    print(f"Scored {tpm.shape[0]} aliquots using {tpm.shape[1]} genes")
+
+
 def main():
     """
     Filter the master patient dictionary to retain only patients that have matched primary tumor
-    slides and gene expression aliquots. Adds a summary of tile counts and average mechanosensation
-    scores to each sample pair, then saves the result as a new pickled dictionary.
+    slides and gene expression aliquots. Rescores the aliquots so that every gene counts equally, adds a
+    summary of tile counts and average mechanosensation scores to each sample pair, then saves the
+    result as a new pickled dictionary.
     """
     args = parse_args()
 
@@ -114,6 +151,8 @@ def main():
     for patient_id, data in filtered_patient_dictionary.items():
         if len(data['sample_pairs']) > 0:
             filtered_patient_dictionary_clean[patient_id] = data
+
+    add_log_zscore_scores(filtered_patient_dictionary_clean)
 
     # Verify
     print(f"Patients before cleaning: {len(filtered_patient_dictionary)}")

@@ -97,34 +97,36 @@ Run one of the following depending on whether you want to process one slide or a
 **Script:** `scripts/preprocessing/filtering_patient_dictionary_script.py`
 - **Options:** `--overwrite`
 - **Input:** `data/compiled_patient_data/tcga_coad_master_patient_dictionary.pkl` (from Step 5)
-- **Output:** `data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary.pkl`
+- **Output:** `data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary_log_zscore.pkl`
   — patients who have at least one matched primary tumor slide + RNA-seq aliquot pair,
   with per-pair summary stats (tile count, average mechano_score)
+- **Note:** This step replaces each aliquot's `mechano_score` (mean TPM) with the average z-score of
+  log2(TPM + 1), and keeps the original as `mechano_score_raw`.
 
 ---
 
 ## Phase 7 — Train ResNet50 + Random Forest Model
 
 **Script:** `scripts/models/resnet50_script.py`
-- **Options:** `--stages` (one or more of `extract`, `gradcam`, `train`), `--run`, `--overwrite`
-- **Input:** `data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary.pkl` (from Step 6)
+- **Options:** `--stages` (one or more of `extract`, `gradcam`, `train`), `--run`, `--output-run`, `--overwrite`
+- **Input:** `data/compiled_patient_data/tcga_coad_filtered_primary_tumor_patient_dictionary_log_zscore.pkl` (from Step 6)
 - **Output:** Saved to `experiments/resnet50/run_{timestamp}/`:
   - `extracted_features.pkl` — ResNet50 2048-dim feature vectors for all tiles
   - `rf_model.pkl` — trained Random Forest regressor
-  - `data_splits.pkl` — train/val/test split arrays
+  - `data_splits.pkl` — train/val/test split arrays and the patients in each. All of a patient's tiles stay in one split
   - `correlation_results.pkl` — per-dimension Pearson correlations with mechano_score
   - `training_config.pkl` — Random Forest hyperparameters used
   - `validation_results.pkl` — R², RMSE, MAE on the validation set
   - GradCAM overlay images for high/low mechanosensation tiles
 - **Note:** `extract` and `gradcam` need the external drive. `train` only needs a saved
-  `extracted_features.pkl`.
+  `extracted_features.pkl`; scores are looked up again from the patient dictionary.
 
 ```bash
 # Everything, in a new timestamped run folder
 python -m scripts.models.resnet50_script --stages extract gradcam train
 
-# Train only, using features saved by an earlier run
-python -m scripts.models.resnet50_script --stages train --run run_20251101_230746
+# Train only, using features saved by an earlier run and saving to a new folder
+python -m scripts.models.resnet50_script --stages train --run run_20251101_230746 --output-run run_20251101_230746_patient_split
 ```
 
 ---

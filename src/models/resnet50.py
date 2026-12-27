@@ -11,7 +11,7 @@ from PIL import Image
 from torchvision.models import ResNet50_Weights
 from tqdm import tqdm
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import GroupShuffleSplit
 from sklearn.metrics import r2_score, mean_squared_error, mean_absolute_error
 import matplotlib.pyplot as plt
 
@@ -290,18 +290,55 @@ def resnet50_gradcam_analysis(extracted_data, save_location, overlay_images=3, t
                                                      device=device,
                                                      save_path=f'{save_location}/low_mechano_img_{x}_rank_{rank}_feature_dim_{idx}.png')
 
+def update_mechano_scores(extracted_data, patient_dictionary):
+    """
+    Replace the scores saved with the extracted features by looking up each tile's sample in the patient
+    dictionary. This allows a new scoring method to be used without extracting the features again.
+    :param extracted_data: Dictionary with 'features', 'mechano_scores', and 'metadata' keys,
+    as returned by resnet50_initial_feature_correlation
+    :param patient_dictionary: Filtered patient dictionary containing the scores to use
+    :return: Copy of extracted_data with the updated mechano_scores
+    """
+    sample_scores = {sample_id: pair['summary']['avg_mechano_score']
+                     for patient in patient_dictionary.values()
+                     for sample_id, pair in patient['sample_pairs'].items()}
+
+    sample_ids = [tile['sample_id'] for tile in extracted_data['metadata']]
+    missing = sorted({sample_id for sample_id in sample_ids if sample_scores.get(sample_id) is None})
+    if missing:
+        raise ValueError(f"No mechano_score for {len(missing)} samples, including {missing[:5]}")
+
+    return {**extracted_data, 'mechano_scores': [sample_scores[sample_id] for sample_id in sample_ids]}
+
+def split_by_patient(patient_ids, test_size=0.2, val_test_split=0.5, random_state=42):
+    """
+    Split tiles into training, validation, and test sets so that all of a patient's tiles stay together.
+    Otherwise the model can score well by recognizing patients it has already seen.
+    :param patient_ids: Array with the patient_id of every tile
+    :param test_size: Fraction of patients to hold out for validation and testing. Default is 0.2
+    :param val_test_split: Fraction of the held out patients to use for testing. Default is 0.5
+    :param random_state: Random seed for reproducibility. Default is 42
+    :return: Arrays of tile indices for the training, validation, and test sets
+    """
+    holdout_splitter = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=random_state)
+    train, holdout = next(holdout_splitter.split(patient_ids, groups=patient_ids))
+
+    test_splitter = GroupShuffleSplit(n_splits=1, test_size=val_test_split, random_state=random_state)
+    val, test = next(test_splitter.split(holdout, groups=patient_ids[holdout]))
+    return train, holdout[val], holdout[test]
+
 def resnet50_random_forest_correlation(extracted_data, save_location=None, batch_size=32, test_size=0.2, val_test_split=0.5, random_state=42):
     """
     Train a Random Forest regressor on ResNet50 features to predict mechanosensation scores.
-    Splits data into train/validation/test sets, trains the model using hyperparameters from
+    Splits patients into train/validation/test sets, trains the model using hyperparameters from
     RESNET50_RANDOM_FOREST_CONFIG, evaluates on the validation set, and optionally saves the
     model, data splits, training config, and validation results to disk.
     :param extracted_data: Dictionary with 'features', 'mechano_scores', and 'metadata' keys,
     as returned by resnet50_initial_feature_correlation
     :param save_location: Directory to save outputs to. If None outputs are not saved. Default is None
     :param batch_size: Unused parameter reserved for future batched inference. Default is 32
-    :param test_size: Fraction of data to hold out as temp set (split into val and test). Default is 0.2
-    :param val_test_split: Fraction of the temp set to use as the test set. Default is 0.5
+    :param test_size: Fraction of patients to hold out (split into val and test). Default is 0.2
+    :param val_test_split: Fraction of the held out patients to use as the test set. Default is 0.5
     :param random_state: Random seed for reproducibility. Default is 42
     :return: Trained RandomForestRegressor model
     """
@@ -309,9 +346,13 @@ def resnet50_random_forest_correlation(extracted_data, save_location=None, batch
     mechano_scores = np.array(extracted_data['mechano_scores'])  # Shape: [num_tiles]
     metadata = extracted_data['metadata']
 
-    # Split data into 60% training, 20% testing, and 20% validation
-    X_train, X_temp, y_train, y_temp = train_test_split(features, mechano_scores, test_size=test_size, random_state=random_state)
-    X_val, X_test, y_val, y_test = train_test_split(X_temp, y_temp, test_size=val_test_split, random_state=random_state)
+    patient_ids = np.array([tile['patient_id'] for tile in metadata])
+
+    # By default, 80% of patients are used for training, 10% for validation, and 10% for testing
+    train, val, test = split_by_patient(patient_ids, test_size, val_test_split, random_state)
+    X_train, X_val, X_test = features[train], features[val], features[test]
+    y_train, y_val, y_test = mechano_scores[train], mechano_scores[val], mechano_scores[test]
+    patients_train, patients_val, patients_test = (np.unique(patient_ids[tiles]) for tiles in (train, val, test))
 
     # Save the splits
     if save_location:
@@ -319,9 +360,9 @@ def resnet50_random_forest_correlation(extracted_data, save_location=None, batch
 
 
 
-    print(f"Training set: {X_train.shape[0]} tiles")
-    print(f"Validation set: {X_val.shape[0]} tiles")
-    print(f"Test set: {X_test.shape[0]} tiles")
+    print(f"Training set: {X_train.shape[0]} tiles from {len(patients_train)} patients")
+    print(f"Validation set: {X_val.shape[0]} tiles from {len(patients_val)} patients")
+    print(f"Test set: {X_test.shape[0]} tiles from {len(patients_test)} patients")
 
     # Initialize the random forest model
     rf_model = RandomForestRegressor(
@@ -353,14 +394,6 @@ def resnet50_random_forest_correlation(extracted_data, save_location=None, batch
     print(f"RMSE: {val_rmse:.4f}")
     print(f"MAE: {val_mae:.4f}")
 
-    # For comparison: best single-feature correlation was r=0.2562
-    print(f"\nBest single-feature correlation: r=0.2562 (r²=0.0656)")
-    print(f"Random Forest R²: {val_r2:.4f}")
-    if val_r2 > 0.0656:
-        print(f"Improvement: {val_r2 / 0.0656:.2f}x better")
-
-
-
     if save_location:
         os.makedirs(save_location, exist_ok=True)
         model_path = os.path.join(save_location, 'rf_model.pkl')
@@ -373,7 +406,10 @@ def resnet50_random_forest_correlation(extracted_data, save_location=None, batch
             'X_test': X_test,
             'y_train': y_train,
             'y_val': y_val,
-            'y_test': y_test
+            'y_test': y_test,
+            'patients_train': patients_train,
+            'patients_val': patients_val,
+            'patients_test': patients_test
         }
 
         splits_path = os.path.join(save_location, 'data_splits.pkl')
